@@ -1,0 +1,67 @@
+name: release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run typecheck
+
+      - run: npm test
+
+      - run: npm run build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: remplanner-export
+          path: dist/remplanner-export.user.js
+          if-no-files-found: error
+
+      - name: Update rolling "latest" release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest dist/remplanner-export.user.js --clobber
+            gh release edit latest \
+              --notes "Rolling build from \`main\` — commit ${GITHUB_SHA}.
+          Direct install:
+          https://github.com/${GITHUB_REPOSITORY}/releases/download/latest/remplanner-export.user.js"
+          else
+            gh release create latest \
+              dist/remplanner-export.user.js \
+              --title "Latest build" \
+              --notes "Rolling build from \`main\` — commit ${GITHUB_SHA}.
+          Direct install:
+          https://github.com/${GITHUB_REPOSITORY}/releases/download/latest/remplanner-export.user.js"
+          fi
+
+      - name: Create versioned release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="${GITHUB_REF#refs/tags/}"
+          gh release create "$VERSION" \
+            dist/remplanner-export.user.js \
+            --title "$VERSION" \
+            --generate-notes
