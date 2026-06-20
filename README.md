@@ -50,7 +50,7 @@ npm install && npm run build
    - **PNG** — рендерит клон через `<img>` в `<canvas>` с заданным масштабом и сохраняет PNG.
    - **PDF (растровый)** — то же, что PNG, но добавляет картинку в PDF через [`jsPDF`](https://github.com/parallax/jsPDF).
    - **PDF (векторный)** — рисует клон в PDF через [`svg2pdf.js`](https://github.com/yWorks/svg2pdf.js) поверх `jsPDF`.
-4. `jsPDF` и `svg2pdf` подгружаются с CDN по требованию, поэтому они не входят в бандл и не «весят» в установленном UserScript.
+4. `jsPDF` и `svg2pdf` подключаются через `@require` (менеджер юзерскриптов грузит их в контекст скрипта в обход CSP страницы), поэтому они не входят в бандл и кешируются менеджером.
 
 ### Алгоритм страницы
 
@@ -81,7 +81,7 @@ remplanner-export/
 │   ├── entities/
 │   │   └── drawing/                  # Подготовка SVG-клона и инлайн стилей
 │   └── shared/
-│       ├── config/                   # Константы (CDN, размеры страниц)
+│       ├── config/                   # Константы (размеры страниц и пр.)
 │       ├── lib/                      # Утилиты (canvas, download, pdf-page, …)
 │       └── types/                    # Общие TypeScript-типы
 ├── tests/
@@ -125,14 +125,14 @@ npm run build
 
 В `dist/remplanner-export.user.js` появится готовый UserScript с заголовком `==UserScript==` и всеми зависимостями.
 
-## 📦 Подключаемые библиотеки (CDN)
+## 📦 Подключаемые библиотеки (`@require`)
 
 | Библиотека | Зачем | URL |
 |---|---|---|
 | [`jspdf`](https://github.com/parallax/jsPDF) | Генерация PDF | `https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js` |
 | [`svg2pdf.js`](https://github.com/yWorks/svg2pdf.js) | Векторный PDF из SVG | `https://unpkg.com/svg2pdf.js@2.2.3/dist/svg2pdf.umd.min.js` |
 
-Они загружаются ленивым `loadScript(...)` только тогда, когда пользователь выбирает PDF-экспорт.
+Подключаются через `@require` в манифесте UserScript: менеджер (Tampermonkey/Violentmonkey/Greasemonkey) сам скачивает их и подключает в контекст скрипта в обход CSP страницы. Порядок важен — сначала `jsPDF`, затем `svg2pdf` (он регистрирует метод `jsPDF.API.svg`).
 
 ## 🔍 Качество кода
 
@@ -147,7 +147,7 @@ npm run build
 - **TypeScript 5** — JavaScript со статической типизацией
 - **Vite 5** — сборка и dev-сервер
 - **vite-plugin-monkey** — генерация UserScript-обёртки и HMR
-- **jsPDF + svg2pdf.js** — генерация PDF (загружаются с CDN при необходимости)
+- **jsPDF + svg2pdf.js** — генерация PDF (подключаются через `@require`)
 
 ## ⚖️ Лицензия и дисклеймер
 

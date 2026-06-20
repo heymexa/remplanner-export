@@ -23,6 +23,13 @@ export default defineConfig({
           'Экспорт чертежа из RemPlanner в PNG, растровый PDF, векторный PDF или SVG',
         match: ['https://remplanner.ru/planner/*'],
         'run-at': 'document-idle',
+        // jsPDF и svg2pdf грузим через @require: менеджер юзерскриптов
+        // подключает их в контекст скрипта и в обход CSP страницы.
+        // Порядок важен: сначала jsPDF, затем svg2pdf (патчит jsPDF.API.svg).
+        require: [
+          'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+          'https://unpkg.com/svg2pdf.js@2.2.3/dist/svg2pdf.umd.min.js',
+        ],
         updateURL:
           'https://github.com/heymexa/remplanner-export/releases/download/latest/remplanner-export.user.js',
         downloadURL:

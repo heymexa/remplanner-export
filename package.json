@@ -1,6 +1,6 @@
 {
   "name": "remplanner-export",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "description": "UserScript для RemPlanner: экспорт чертежа в PNG, PDF (растровый/векторный) и SVG",
   "private": true,
   "type": "module",

@@ -4,7 +4,6 @@ import {
   downloadBlob,
   fitToPage,
   getJsPdfCtor,
-  loadJsPdf,
   renderToCanvas,
 } from '@shared/lib';
 import type { PdfRasterOptions } from '@shared/types';
@@ -13,8 +12,6 @@ export async function exportPdfRaster(
   options: PdfRasterOptions,
   onStatus?: (msg: string) => void,
 ): Promise<void> {
-  onStatus?.('Загружаю jsPDF…');
-  await loadJsPdf();
   onStatus?.('Готовлю изображение…');
 
   const { canvas, W, H, scale } = await renderToCanvas(options);

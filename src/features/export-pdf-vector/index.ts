@@ -5,8 +5,7 @@ import {
   downloadBlob,
   fitToPage,
   getJsPdfCtor,
-  loadJsPdf,
-  loadSvg2Pdf,
+  isSvg2PdfReady,
 } from '@shared/lib';
 import type { PdfVectorOptions } from '@shared/types';
 
@@ -14,10 +13,7 @@ export async function exportPdfVector(
   options: PdfVectorOptions,
   onStatus?: (msg: string) => void,
 ): Promise<void> {
-  onStatus?.('Загружаю jsPDF…');
-  await loadJsPdf();
-  onStatus?.('Загружаю svg2pdf…');
-  await loadSvg2Pdf();
+  onStatus?.('Готовлю SVG…');
 
   const { padding, background } = options;
   const { clone, vbW, vbH } = buildSvgClone(padding);
@@ -40,6 +36,7 @@ export async function exportPdfVector(
 
     const JsPDF = getJsPdfCtor();
     if (!JsPDF) throw new Error('jsPDF не загружен.');
+    if (!isSvg2PdfReady()) throw new Error('svg2pdf не загружен.');
 
     const pdf = new JsPDF({
       orientation,

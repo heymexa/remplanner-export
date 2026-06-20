@@ -1,6 +1,3 @@
-export const JSPDF_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
-export const SVG2PDF_CDN = 'https://unpkg.com/svg2pdf.js@2.2.3/dist/svg2pdf.umd.min.js';
-
 export const PAGE_SIZES = {
   a4: [210, 297],
   a3: [297, 420],
