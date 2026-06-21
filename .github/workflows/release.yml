@@ -60,8 +60,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          set -euo pipefail
           VERSION="${GITHUB_REF#refs/tags/}"
-          gh release create "$VERSION" \
-            dist/remplanner-export.user.js \
-            --title "$VERSION" \
-            --generate-notes
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            gh release upload "$VERSION" dist/remplanner-export.user.js --clobber
+          else
+            gh release create "$VERSION" \
+              dist/remplanner-export.user.js \
+              --title "$VERSION" \
+              --generate-notes
+          fi
